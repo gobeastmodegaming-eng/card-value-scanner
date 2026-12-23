@@ -67,7 +67,7 @@ export default function App() {
         <View style={styles.header}>
           <View>
             <Text style={styles.eyebrow}>COLLECTOR TOOLKIT</Text>
-            <Text style={styles.title}>Card<span>Value</span></Text>
+            <Text style={styles.title}>Card<Text style={{color:"#A78BFA"}}>Value</Text></Text>
           </View>
           <View style={styles.avatar}><Text style={styles.avatarText}>CV</Text></View>
         </View>
