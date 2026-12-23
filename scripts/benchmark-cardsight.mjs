@@ -13,7 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { CardSightAI } from "cardsightai";
 
-const TARGET_CARDS = 10000;
+const targetCards = 10000;
 const key = process.env.CARDSIGHTAI_API_KEY;
 if (!key) {
   console.error("Missing CARDSIGHTAI_API_KEY environment variable. Never commit an API key.");
@@ -39,8 +39,8 @@ const entries = raw.split(/\r?\n/).filter(x=>x.trim()).map((line,i)=>{
   try { return JSON.parse(line); } catch { throw new Error("Invalid JSON on manifest line "+(i+1)); }
 });
 const expectedCount = entries.reduce((n,e)=>n+(Array.isArray(e.expected)?e.expected.length:0),0);
-if (expectedCount !== TARGET_CARDS) {
-  console.error("Manifest contains "+expectedCount+" expected cards; benchmark requires exactly "+TARGET_CARDS+".");
+if (expectedCount !== targetCards) {
+  console.error("Manifest contains "+expectedCount+" expected cards; benchmark requires exactly "+targetCards+".");
   process.exit(2);
 }
 for (let i=0;i<entries.length;i++) {
@@ -51,7 +51,7 @@ for (let i=0;i<entries.length;i++) {
     if (!truth.cardId && !truth.name) throw new Error("Every expected card needs cardId or name for strict matching (manifest line "+(i+1)+").");
   }
 }
-console.log("Benchmark target: "+TARGET_CARDS+" cards across "+entries.length+" photographs.");
+console.log("Benchmark target: "+targetCards+" cards across "+entries.length+" photographs.");
 console.log("This will make up to "+entries.length+" paid identification calls. Pricing calls are deliberately excluded.");
 console.log("Running sequentially to avoid rate spikes.");
 
@@ -121,16 +121,16 @@ for (let index=0;index<entries.length;index++) {
     rows.push([index+1,entry.image,seg,"FALSE_POSITIVE",detections[i]?.confidence||"Unknown","",detections[i]?.card?.id||"",detections[i]?.card?.name||""]);
   }
   if(index===0 || (index+1)%25===0 || index===entries.length-1) {
-    console.log("["+(index+1)+"/"+entries.length+"] cards matched so far: "+matched+"/"+totalExpected+" ("+(totalExpected?((matched/totalExpected)*100).toFixed(2):"0")+"%)");
+    console.log("["+(index+1)+"/"+entries.length+"] cards matched so far: "+matched+"/"+expectedCount+" ("+(expectedCount?((matched/expectedCount)*100).toFixed(2):"0")+"%)");
   }
   await sleep(250);
 }
 const precision=matched+falsePositives?matched/(matched+falsePositives):0;
-const recall=totalExpected?matched/totalExpected:0;
+const recall=expectedCount?matched/expectedCount:0;
 const summary={
   provider:"CardSight AI",benchmark:"10,000 independently labeled card detections",
   runAt:new Date().toISOString(),manifest:manifestPath,photographs:entries.length,
-  expectedCards:totalExpected,matched,missed:totalExpected-matched,falsePositives,apiErrors,
+  expectedCards:expectedCount,matched,missed:expectedCount-matched,falsePositives,apiErrors,
   exactMatchRecallPercent:Number((recall*100).toFixed(2)),
   detectionPrecisionPercent:Number((precision*100).toFixed(2)),
   f1Percent:Number((precision+recall?2*precision*recall/(precision+recall):0)*100).toFixed(2),
