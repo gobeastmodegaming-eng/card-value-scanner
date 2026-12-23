@@ -57,7 +57,7 @@ console.log("Running sequentially to avoid rate spikes.");
 
 const rows=[];
 const perSegment={};
-let totalExpected=expectedCount, matched=0, falsePositives=0, apiErrors=0, high=0,medium=0,low=0,unknown=0;
+let matched=0, falsePositives=0, apiErrors=0, high=0,medium=0,low=0,unknown=0;
 const segmentKey = e => String(e.segment || "unspecified");
 const detectionMatches = (truth,det) => {
   const card=det?.card||{};
@@ -90,14 +90,17 @@ for (let index=0;index<entries.length;index++) {
   const detections=response?.data?.detections || [];
   if (!response) {
     apiErrors++;
-    rows.push([index+1,entry.image,segmentKey(entry),"API_ERROR",String(lastError?.message||lastError||"Unknown error"),entry.expected.length,0,0]);
+    const seg=segmentKey(entry);
+    perSegment[seg] ||= {expected:0,matched:0,missed:0,falsePositives:0};
+    perSegment[seg].expected += entry.expected.length;
+    perSegment[seg].missed += entry.expected.length;
+    rows.push([index+1,entry.image,seg,"API_ERROR",String(lastError?.message||lastError||"Unknown error"),entry.expected.length,0,0]);
     console.error("["+ (index+1)+"/"+entries.length +"] API ERROR "+entry.image+": "+String(lastError?.message||lastError));
     continue;
   }
   const used=new Set();
   let imageMatched=0;
   for(const truth of entry.expected) {
-    totalExpected++;
     const seg=segmentKey(entry);
     perSegment[seg] ||= {expected:0,matched:0,missed:0,falsePositives:0};
     perSegment[seg].expected++;
