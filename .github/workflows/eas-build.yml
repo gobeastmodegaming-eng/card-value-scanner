@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies
         run: npm install
 
-      - name: Link or create EAS project
+      - name: Install secure key storage\n        run: npx expo install expo-secure-store\n\n      - name: Link or create EAS project
         run: eas init --force --non-interactive
 
       - name: Build Android APK
