@@ -57,7 +57,7 @@ console.log("Running sequentially to avoid rate spikes.");
 
 const rows=[];
 const perSegment={};
-let totalExpected=0, matched=0, falsePositives=0, apiErrors=0, high=0,medium=0,low=0,unknown=0;
+let totalExpected=expectedCount, matched=0, falsePositives=0, apiErrors=0, high=0,medium=0,low=0,unknown=0;
 const segmentKey = e => String(e.segment || "unspecified");
 const detectionMatches = (truth,det) => {
   const card=det?.card||{};
@@ -132,7 +132,7 @@ const summary={
   detectionPrecisionPercent:Number((precision*100).toFixed(2)),
   f1Percent:Number((precision+recall?2*precision*recall/(precision+recall):0)*100).toFixed(2),
   matchedConfidence:{high,medium,low,unknown},perSegment:perSegment,
-  methodology:"Strict exact cardId match when supplied; otherwise every provided identity field must match exactly after case/punctuation normalization. Ground truth must be independently verified. API errors are not counted as correct or missed identifications."
+  methodology:"Strict exact cardId match when supplied; otherwise every provided identity field must match exactly after case/punctuation normalization. Ground truth must be independently verified. API errors are counted as not correctly identified in recall, and are separately reported so operational failures are distinguishable from recognition misses."
 };
 await mkdir(outputDir,{recursive:true});
 await writeFile(path.join(outputDir,"summary.json"),JSON.stringify(summary,null,2));
