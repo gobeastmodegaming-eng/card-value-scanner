@@ -4,7 +4,7 @@ import {CameraView,useCameraPermissions} from "expo-camera";
 import * as SecureStore from "expo-secure-store";
 import {decode} from "base64-arraybuffer";
 import {CardSightAI} from "cardsightai";
-const KEY="cardsight_api_key";\nconst SEGMENTS=[["Baseball","baseball"],["Football","football"],["Basketball","basketball"],["Hockey","hockey"],["Soccer","soccer"],["Pokémon","pokemon"],["Magic","magic"],["One Piece","onepiece"],["MMA","mma"],["Wrestling","wrestling"]];
+const KEY="cardsight_api_key";\nconst SEGMENTS=[["Baseball","baseball"],["Football","football"],["Basketball","basketball"],["Hockey","hockey"],["Soccer","soccer"],["Pokémon","pokemon"],["Magic","magic"],["One Piece","One Piece"],["MMA","mma"],["Wrestling","wrestling"]];
 const money=v=>Number.isFinite(Number(v))?"$"+Number(v).toFixed(2):"—";
 const date=v=>{const d=new Date(v);return v&&!Number.isNaN(d.getTime())?d.toLocaleDateString():String(v||"Date unavailable")};
 export default function App(){
