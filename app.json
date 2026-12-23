@@ -1,0 +1,24 @@
+{
+  "expo": {
+    "name": "CardValue",
+    "slug": "card-value-scanner",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "android": {
+      "package": "com.cardvalue.scanner",
+      "versionCode": 1,
+      "permissions": [
+        "CAMERA"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow CardValue to use your camera to scan trading cards."
+        }
+      ]
+    ]
+  }
+}
