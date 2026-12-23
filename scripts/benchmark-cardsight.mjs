@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * CardSight 10,000-card identification benchmark.
+ * CardSight 100-card eBay sold-listing pilot.
  *
  * Manifest: JSONL, one image per line:
  * {"image":"images/scan-001.jpg","segment":"baseball","expected":[{"cardId":"...","name":"...","year":"2024","manufacturer":"Topps","releaseName":"Series 1","number":"101"}]}
@@ -13,7 +13,7 @@ import path from "node:path";
 import process from "node:process";
 import { CardSightAI } from "cardsightai";
 
-const targetCards = 10000;
+const DEFAULT_TARGET_CARDS = 100;
 const key = process.env.CARDSIGHTAI_API_KEY;
 if (!key) {
   console.error("Missing CARDSIGHTAI_API_KEY environment variable. Never commit an API key.");
@@ -23,10 +23,11 @@ const args = process.argv.slice(2);
 const arg = name => { const i=args.indexOf(name); return i>=0?args[i+1]:null; };
 const manifestArg = arg("--manifest");
 if (!manifestArg) {
-  console.error("Usage: CARDSIGHTAI_API_KEY=... node scripts/benchmark-cardsight.mjs --manifest data/benchmark-10k.jsonl [--out benchmark-results]");
+  console.error("Usage: CARDSIGHTAI_API_KEY=... node scripts/benchmark-cardsight.mjs --manifest data/benchmark-100.jsonl --target 100 [--out benchmark-results]");
   process.exit(2);
 }
 const outputDir = path.resolve(arg("--out") || "benchmark-results");
+const targetCards = Math.max(1, Math.min(100, Number(arg("--target") || DEFAULT_TARGET_CARDS)));
 const manifestPath = path.resolve(manifestArg);
 const client = new CardSightAI({apiKey:key});
 const norm = v => String(v ?? "").trim().toLowerCase().replace(/[^a-z0-9]/g,"");
@@ -128,7 +129,7 @@ for (let index=0;index<entries.length;index++) {
 const precision=matched+falsePositives?matched/(matched+falsePositives):0;
 const recall=expectedCount?matched/expectedCount:0;
 const summary={
-  provider:"CardSight AI",benchmark:"10,000 independently labeled card detections",
+  provider:"CardSight AI",benchmark:"100 independently labeled card detections",
   runAt:new Date().toISOString(),manifest:manifestPath,photographs:entries.length,
   expectedCards:expectedCount,matched,missed:expectedCount-matched,falsePositives,apiErrors,
   exactMatchRecallPercent:Number((recall*100).toFixed(2)),
@@ -140,6 +141,6 @@ const summary={
 await mkdir(outputDir,{recursive:true});
 await writeFile(path.join(outputDir,"summary.json"),JSON.stringify(summary,null,2));
 await writeFile(path.join(outputDir,"detections.csv"),csv([["image_number","image","segment","result","confidence","expected_card","identified_card_id","identified_card_name"],...rows]));
-console.log("\nBENCHMARK COMPLETE");
+console.log("\n100-CARD PILOT COMPLETE");
 console.log(JSON.stringify(summary,null,2));
 console.log("Saved "+path.join(outputDir,"summary.json")+" and detections.csv");
