@@ -13,11 +13,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Set up Expo and EAS CLI
+        uses: expo/expo-github-action@v9
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
       - name: Install dependencies
         run: npm install
-      - name: Install EAS CLI
-        run: npm install --global eas-cli
-      - name: Build preview APK with Expo
+      - name: Link project to Expo
+        run: eas init --force --non-interactive
+      - name: Build preview APK
         run: eas build --platform android --profile preview --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
