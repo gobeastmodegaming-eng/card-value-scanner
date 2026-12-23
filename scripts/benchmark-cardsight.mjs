@@ -44,8 +44,8 @@ if (expectedCount !== TARGET_CARDS) {
   process.exit(2);
 }
 for (let i=0;i<entries.length;i++) {
-  if (!entries[i].image || !Array.isArray(entries[i].expected) || !entries[i].expected.length) {
-    throw new Error("Manifest line "+(i+1)+" needs image and a non-empty expected[] array.");
+  if (!entries[i].image || !entries[i].segment || !Array.isArray(entries[i].expected) || !entries[i].expected.length) {
+    throw new Error("Manifest line "+(i+1)+" needs image, segment shortname, and a non-empty expected[] array.");
   }
   for (const truth of entries[i].expected) {
     if (!truth.cardId && !truth.name) throw new Error("Every expected card needs cardId or name for strict matching (manifest line "+(i+1)+").");
@@ -80,7 +80,7 @@ for (let index=0;index<entries.length;index++) {
     try {
       const buf=await readFile(imagePath);
       const imageBuffer=buf.buffer.slice(buf.byteOffset,buf.byteOffset+buf.byteLength);
-      response=await client.identify.card(imageBuffer);
+      response=await client.identify.cardBySegment(entry.segment,imageBuffer);
       break;
     } catch(error) {
       lastError=error;
